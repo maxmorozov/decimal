@@ -33,10 +33,12 @@ public class DoubleBenchmarkSupport {
                 String[] kinds = {"clinger", "lo", "hi_left", "hi_right", "integers", "ties"};
                 yield next(kinds[rnd.nextInt(kinds.length)], rnd);
             }
+            case "mix" -> {
+                String[] kinds = {"clinger", "general", "integers", "ties"};
+                yield next(kinds[rnd.nextInt(kinds.length)], rnd);
+            }
             case "bank" -> bank(rnd);
-            case "units_fixed" -> byUnits(rnd, 25, 53);  // fixed point + sticky
-            case "units_half"  -> byUnits(rnd, 54, 62);  // (2m + 1) * 0.5
-            case "units_top"   -> byUnits(rnd, 63, 63);  // m | 1
+            case "general" -> byUnits(rnd, 25, 63);
             default -> throw new IllegalArgumentException(kind);
         };
     }

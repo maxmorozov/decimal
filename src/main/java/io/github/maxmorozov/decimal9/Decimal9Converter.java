@@ -78,10 +78,12 @@ public final class Decimal9Converter {
         // k is chosen to put the highest bit of m at bit 62. m > 2^23, so k is in [0, 39].
         int k = Long.numberOfLeadingZeros(m) - 1;
 
-        // y = floor(n * 2^61 / 10^9), possibly 1 too large because INV_NANOS is rounded up.
-        // (n << 33) * (2^92 / 10^9) / 2^64 = n * 2^61 / 10^9
+        // Approximate y = floor(n * 2^61 / 10^9) via fixed-point multiplication:
+        //   (n << 33) * ceil(2^92 / 10^9) / 2^64 = n * 2^61 / 10^9 + eps
+        // Since ceil(2^92 / 10^9) - 2^92 / 10^9 < 0.41 and n < 2^30, we have 0 < eps < 0.19.
+        // Taking floor() therefore yields either the exact value or exact + 1.
         long y = Math.multiplyHigh(n << 33, INV_NANOS);
-        // The top k bits of the fraction. The shift is at least 22, which discards the possible error in y.
+        // Shift right by (61 - k) >= 22 bits to keep the top k bits; the +1 error never carries this far.
         long fraction = y >>> (61 - k);
 
         // The sticky bit records that the exact value is greater than the bits we have kept.
