@@ -1,0 +1,36 @@
+Benchmark                        (kind)  Mode  Cnt   Score   Error  Units
+FromDoubleBenchmark.checked       cents  avgt   10   7,485 ± 0,025  ns/op
+FromDoubleBenchmark.checked       rates  avgt   10   7,458 ± 0,017  ns/op
+FromDoubleBenchmark.checked      random  avgt   10   9,185 ± 0,133  ns/op
+FromDoubleBenchmark.checked    boundary  avgt   10  16,324 ± 0,304  ns/op
+FromDoubleBenchmark.checked    integers  avgt   10   1,736 ± 0,045  ns/op
+FromDoubleBenchmark.checked       large  avgt   10  17,225 ± 0,399  ns/op
+FromDoubleBenchmark.checked        bank  avgt   10  11,887 ± 0,033  ns/op
+FromDoubleBenchmark.checked       mixed  avgt   10  12,866 ± 0,194  ns/op
+FromDoubleBenchmark.schubfach     cents  avgt   10  19,969 ± 0,037  ns/op
+FromDoubleBenchmark.schubfach     rates  avgt   10  17,469 ± 0,215  ns/op
+FromDoubleBenchmark.schubfach    random  avgt   10  21,698 ± 0,353  ns/op
+FromDoubleBenchmark.schubfach  boundary  avgt   10  20,987 ± 0,158  ns/op
+FromDoubleBenchmark.schubfach  integers  avgt   10   1,767 ± 0,004  ns/op
+FromDoubleBenchmark.schubfach     large  avgt   10  16,749 ± 0,032  ns/op
+FromDoubleBenchmark.schubfach      bank  avgt   10  18,725 ± 0,063  ns/op
+FromDoubleBenchmark.schubfach     mixed  avgt   10  20,730 ± 0,066  ns/op
+FromDoubleBenchmark.unchecked     cents  avgt   10   8,191 ± 0,013  ns/op
+FromDoubleBenchmark.unchecked     rates  avgt   10   7,769 ± 0,238  ns/op
+FromDoubleBenchmark.unchecked    random  avgt   10   8,084 ± 0,014  ns/op
+FromDoubleBenchmark.unchecked  boundary  avgt   10   7,809 ± 0,015  ns/op
+FromDoubleBenchmark.unchecked  integers  avgt   10   1,764 ± 0,039  ns/op
+FromDoubleBenchmark.unchecked     large  avgt   10  17,142 ± 0,166  ns/op
+FromDoubleBenchmark.unchecked      bank  avgt   10  12,380 ± 0,039  ns/op
+FromDoubleBenchmark.unchecked     mixed  avgt   10  11,605 ± 0,055  ns/op
+
+
+  (kind)  schubfach  checked  unchecked
+   cents     19,969    7,485      8,191
+   rates     17,469    7,458      7,769
+  random     21,698    9,185      8,084
+boundary     20,987   16,324      7,809
+integers      1,767    1,736      1,764
+   large     16,749   17,225     17,142
+    bank     18,725   11,887     12,380
+   mixed     20,730   12,866     11,605

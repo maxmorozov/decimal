@@ -14,7 +14,8 @@ jmh {
     jmhVersion = "1.37"
     //includes = ["FPDecimal(Float|Double)Benchmark"]
     //includes = ["ClingerBenchmark"]
-    includes = ["Decimal9Benchmark"]
+    //includes = ["Decimal9Benchmark"]
+    includes = ["FromDoubleBenchmark"]
 }
 
 dependencies {

@@ -34,6 +34,30 @@ public final class Decimal9Converter {
             throw new IllegalArgumentException("Value is not representable as Decimal: " + v);
         }
 
+        // below 2^53 the shortest decimal of an integral double is that integer
+        if (Math.abs(v) < 0x1p53 && (long) v == v) {
+            return new Decimal9((long) v, 0);
+        }
+
+        long bits = Double.doubleToRawLongBits(v);
+        // |v| * 10^9 = c * 5^9 / 2^s
+        int s = 1066 - ((int) (bits >>> 52) & 0x7FF);
+        // s в [22, 63]  <=>  2^-20 <= |v| < 2^22
+        if (Integer.compareUnsigned(s - 22, 63 - 22) <= 0) {   // 2^-20 <= |v| < 2^22
+            long c = (bits & ((1L << 52) - 1)) | (1L << 52);
+            long lo = c * FIVE_POW_9;
+            long hi = Math.multiplyHigh(c, FIVE_POW_9);
+            long half = 1L << (s - 1);
+            // round up from 0.45 nano if the half-nano point is within half an ulp of v, otherwise from 0.5
+            long t = lo + half + Math.min(976_562L, half / 10);
+            hi += Long.compareUnsigned(t, lo) < 0 ? 1 : 0;
+            long total = (t >>> s) | (hi << (64 - s));
+            long units = total / NANOS_PER_UNIT;
+            long nanos = total - units * NANOS_PER_UNIT;
+            long sign = bits >> 63;
+            return new Decimal9(flipSign(units, sign), (int) flipSign(nanos, sign));
+        }
+        
         DecimalEncoder encoder = new DecimalEncoder();
 
         EncodingResult type = Schubfach.encodeDouble(v, encoder);
