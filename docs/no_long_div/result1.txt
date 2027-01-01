@@ -1,0 +1,40 @@
+Benchmark                                   (kind)  Mode  Cnt  Score   Error  Units
+Decimal9Benchmark.toDoubleV2_Decimal9      clinger  avgt   24  3,067 ± 0,003  ns/op
+Decimal9Benchmark.toDoubleV2_Decimal9           lo  avgt   24  2,796 ± 0,011  ns/op
+Decimal9Benchmark.toDoubleV2_Decimal9      hi_left  avgt   24  2,798 ± 0,006  ns/op
+Decimal9Benchmark.toDoubleV2_Decimal9     hi_right  avgt   24  4,642 ± 0,012  ns/op
+Decimal9Benchmark.toDoubleV2_Decimal9      hi_both  avgt   24  4,454 ± 0,118  ns/op
+Decimal9Benchmark.toDoubleV2_Decimal9     integers  avgt   24  0,634 ± 0,001  ns/op
+Decimal9Benchmark.toDoubleV2_Decimal9         ties  avgt   24  5,171 ± 0,009  ns/op
+Decimal9Benchmark.toDoubleV2_Decimal9        mixed  avgt   24  4,886 ± 0,021  ns/op
+Decimal9Benchmark.toDoubleV2_Decimal9         bank  avgt   24  2,306 ± 0,006  ns/op
+Decimal9Benchmark.toDoubleV2_Decimal9  units_fixed  avgt   24  2,790 ± 0,002  ns/op
+Decimal9Benchmark.toDoubleV2_Decimal9   units_half  avgt   24  0,959 ± 0,001  ns/op
+Decimal9Benchmark.toDoubleV2_Decimal9    units_top  avgt   24  0,982 ± 0,032  ns/op
+Decimal9Benchmark.toDouble_Decimal9        clinger  avgt   24  3,075 ± 0,006  ns/op
+Decimal9Benchmark.toDouble_Decimal9             lo  avgt   24  6,077 ± 0,005  ns/op
+Decimal9Benchmark.toDouble_Decimal9        hi_left  avgt   24  6,079 ± 0,003  ns/op
+Decimal9Benchmark.toDouble_Decimal9       hi_right  avgt   24  6,076 ± 0,003  ns/op
+Decimal9Benchmark.toDouble_Decimal9        hi_both  avgt   24  6,079 ± 0,003  ns/op
+Decimal9Benchmark.toDouble_Decimal9       integers  avgt   24  0,634 ± 0,001  ns/op
+Decimal9Benchmark.toDouble_Decimal9           ties  avgt   24  5,857 ± 0,010  ns/op
+Decimal9Benchmark.toDouble_Decimal9          mixed  avgt   24  6,217 ± 0,005  ns/op
+Decimal9Benchmark.toDouble_Decimal9           bank  avgt   24  3,468 ± 0,004  ns/op
+Decimal9Benchmark.toDouble_Decimal9    units_fixed  avgt   24  6,077 ± 0,003  ns/op
+Decimal9Benchmark.toDouble_Decimal9     units_half  avgt   24  6,104 ± 0,026  ns/op
+Decimal9Benchmark.toDouble_Decimal9      units_top  avgt   24  6,145 ± 0,045  ns/op
+
+
+     (kind)     V1     V2
+    clinger  3,075  3,067
+         lo  6,077  2,796
+    hi_left  6,079  2,798
+   hi_right  6,076  4,642
+    hi_both  6,079  4,454
+   integers  0,634  0,634
+       ties  5,857  5,171
+      mixed  6,217  4,886
+       bank  3,468  2,306
+units_fixed  6,077  2,790
+ units_half  6,104  0,959
+  units_top  6,145  0,982

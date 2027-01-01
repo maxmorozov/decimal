@@ -3,14 +3,20 @@ package io.github.maxmorozov.decimal9;
 import io.github.maxmorozov.schubfach.Schubfach;
 import io.github.maxmorozov.schubfach.Schubfach.EncodingResult;
 
-import static io.github.maxmorozov.decimal9.RoundingDouble.flipSign;
-import static io.github.maxmorozov.decimal9.RoundingDouble.scaleToDouble;
-
 public final class Decimal9Converter {
     private static final int NANOS_PER_UNIT = 1_000_000_000;
 
     // Every finite double below 2^63 renders to at most Long.MAX_VALUE units; 2^63 renders as 9.223372036854776E18.
     private static final double MAX_ABS_EXCLUSIVE = 0x1p63;
+
+    // 5^9. Since 10^9 = 2^9 * 5^9, it is the only part of 10^9 that can make nanos / 10^9 an infinite binary fraction.
+    private static final long FIVE_POW_9 = 1_953_125L;
+
+    // ceil(2^92 / 10^9): multiplying by this constant replaces the division by 10^9.
+    private static final long INV_NANOS = 4_951_760_157_141_521_100L;
+
+    // The largest |units| for which |units * 10^9 + nanos| is always below 2^53, i.e. exact in double.
+    private static final long MAX_EXACT_UNITS = 9_007_198L;
 
     private Decimal9Converter() {}
 
@@ -44,31 +50,79 @@ public final class Decimal9Converter {
         long units = value.units();
         long nanos = value.nanos();
 
-        // Handle Long.MIN_VALUE separately, because we will work with positive significand,
-        // but -Long.MIN_VALUE does not fit into 64 bits
-        if (units == Long.MIN_VALUE) {
-            // At this magnitude ULP is far larger than 1, so nanos cannot change the result.
+        // Integers: the built-in conversion already rounds half-even.
+        // Long.MIN_VALUE also goes here: its magnitude does not fit into a positive long, and at this size
+        // the nanos are too small to change the result.
+        if (nanos == 0 || units == Long.MIN_VALUE) {
             return units;
         }
 
-        if (nanos == 0) {
-            return units;
+        // Small values (W. D. Clinger, "How to read floating point numbers accurately", 1990).
+        // Both units * 10^9 + nanos and 10^9 are exact in double, so a single division rounds correctly.
+        // The unsigned comparison is a one-branch form of -MAX_EXACT_UNITS <= units <= MAX_EXACT_UNITS.
+        if (Long.compareUnsigned(units + MAX_EXACT_UNITS, 2 * MAX_EXACT_UNITS) <= 0) {
+            return (units * NANOS_PER_UNIT + nanos) / 1e9;
         }
 
-        long sign = (units | nanos) >> 63;                 // 0 or -1
-        units  = flipSign(units, sign);
-        nanos = flipSign(nanos, sign);
+        // General path. Round the magnitude and restore the sign at the end.
+        long sign = units >> 63;                // 0 or -1; |units| is large here, so it defines the sign
+        long m = flipSign(units, sign);         // |units|, in (MAX_EXACT_UNITS, 2^63)
+        long n = flipSign(nanos, sign);         // |nanos|, in [1, 10^9)
 
-        // W = units * 10^9 + nanos as an unsigned 128-bit integer (hi:lo); value = W * 10^-9.
-        // W < 2^63 * 10^9 + 10^9 < 2^93, so it never overflows 128 bits.
-        long lo1 = units * NANOS_PER_UNIT;
-        long lo = lo1 + nanos;
-        long hi = Math.multiplyHigh(units, NANOS_PER_UNIT); // units >= 0: signed == unsigned
-        if (Long.compareUnsigned(lo, lo1) < 0) {
-            ++hi;
-        }
+        // The idea: write m + n / 10^9 as a binary fixed point number x * 2^-k, where x is a 63-bit integer,
+        // and let the (double) x conversion do the rounding.
+        //
+        //   bit 63   bit 62 ............ bit k   bit k-1 ......... bit 0
+        //     0      |<------- m ------->|       |<- n / 10^9 (k bits) ->|
+        //
+        // k is chosen to put the highest bit of m at bit 62. m > 2^23, so k is in [0, 39].
+        int k = Long.numberOfLeadingZeros(m) - 1;
 
-        return scaleToDouble(hi, lo, sign);
+        // y = floor(n * 2^61 / 10^9), possibly 1 too large because INV_NANOS is rounded up.
+        // (n << 33) * (2^92 / 10^9) / 2^64 = n * 2^61 / 10^9
+        long y = Math.multiplyHigh(n << 33, INV_NANOS);
+        // The top k bits of the fraction. The shift is at least 22, which discards the possible error in y.
+        long fraction = y >>> (61 - k);
+
+        // The sticky bit records that the exact value is greater than the bits we have kept.
+        // (double) x drops at least 10 low bits; without the sticky bit a value slightly above the midpoint
+        // between two doubles would look like an exact tie and could be rounded down.
+        //
+        // Case m < 2^53 (k >= 10):
+        //   If n is a multiple of 5^9, then n / 10^9 = j / 2^9, which fits into k bits exactly: sticky = 0.
+        //   Otherwise the binary fraction is infinite: sticky = 1.
+        //
+        // Case m >= 2^53: sticky is ALWAYS 1, even if the fraction is short or some of its bits were cut off.
+        //   Here the distance between doubles is at least 2, so the midpoints between them are integers.
+        //   n != 0, so the exact value lies strictly between the integers m and m + 1. It is never a tie,
+        //   and every value in this interval rounds to the same double. Setting the lowest bit keeps x
+        //   on the correct side of every midpoint (for k = 0 it replaces m with m | 1).
+        //
+        // t != 0 in exactly the cases where sticky must be 1.
+        long t = (n % FIVE_POW_9) | (m >>> 53);
+        long sticky = (t | -t) >>> 63;          // t != 0 ? 1 : 0, without a branch
+
+        long x = (m << k) | fraction | sticky;  // in [2^62, 2^63)
+
+        // The only rounding step (half-even) is (double) x. Multiplication by 2^-k is exact.
+        // 2^-k is built directly from its exponent bits; 1023 is the exponent bias of double.
+        double abs = (double) x * Double.longBitsToDouble((long) (1023 - k) << 52);
+
+        // abs is positive, so setting the sign bit negates it.
+        return Double.longBitsToDouble(Double.doubleToRawLongBits(abs) | (sign & Long.MIN_VALUE));
+    }
+
+    /**
+     * Applies the specified sign mask to the value.
+     *
+     * @param value the value whose sign is to be set
+     * @param sign  the sign mask: {@code 0} to preserve the value,
+     *              or {@code -1} to negate it
+     * @return {@code value} if {@code sign == 0}, or {@code -value}
+     * if {@code sign == -1}
+     */
+    private static long flipSign(long value, long sign) {
+        return (value ^ sign) - sign;
     }
 
     private static Decimal9 getDecimal(DecimalEncoder encoder, EncodingResult type) {

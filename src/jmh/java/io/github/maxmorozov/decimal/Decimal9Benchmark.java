@@ -15,8 +15,9 @@ import java.util.concurrent.TimeUnit;
 import static io.github.maxmorozov.decimal.DoubleBenchmarkSupport.next;
 
 /**
- * Double benchmark. Data sets are split by the code path of FPDecimal.toDouble() and are generated in random
- * order (no short repeating sequence for the branch predictor to memorize). The score is ns per value.
+ * Double benchmark. Data sets are split by the code path of Decimal9Converter.toDouble() and are generated in random
+ * order (no short repeating sequence for the branch predictor to memorize), half of the values are negative.
+ * The score is ns per value.
  * <p>
  * clinger  : hi == 0, lo <= 2^53              -> (double) lo / 1e9, rounding code is not used (baseline)
  * lo       : hi == 0, 2^53 < lo < 2^64        -> toDoubleNanosLo (or compute_float, whatever FPDecimal calls)
@@ -25,7 +26,7 @@ import static io.github.maxmorozov.decimal.DoubleBenchmarkSupport.next;
  * hi_both  : W of 65..93 bits                 -> toDoubleNanosHi, the sign of sh is random (unpredictable branch)
  * integers : nanos == 0                       -> zero remainder of the division by 5^9
  * ties     : W = 5^9 * q + {-1, 0, 1}         -> exactly halfway, or one unit away from it
- * mixed    : random mix of all of the above, half of the values are negative
+ * mixed    : random mix of all of the above
  */
 @BenchmarkMode(Mode.AverageTime)
 @OutputTimeUnit(TimeUnit.NANOSECONDS)
@@ -38,7 +39,7 @@ public class Decimal9Benchmark {
 
     static final int N = 262144;
 
-    @Param({"clinger", "lo", "hi_left", "hi_right", "hi_both", "integers", "ties", "mixed", "bank"})
+    @Param({"clinger", "lo", "hi_left", "hi_right", "hi_both", "integers", "ties", "mixed", "bank", "units_fixed", "units_half", "units_top"})
     private String kind;
 
     private Decimal9[] data;

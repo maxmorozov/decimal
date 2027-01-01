@@ -34,6 +34,9 @@ public class DoubleBenchmarkSupport {
                 yield next(kinds[rnd.nextInt(kinds.length)], rnd);
             }
             case "bank" -> bank(rnd);
+            case "units_fixed" -> byUnits(rnd, 25, 53);  // fixed point + sticky
+            case "units_half"  -> byUnits(rnd, 54, 62);  // (2m + 1) * 0.5
+            case "units_top"   -> byUnits(rnd, 63, 63);  // m | 1
             default -> throw new IllegalArgumentException(kind);
         };
     }
@@ -90,5 +93,11 @@ public class DoubleBenchmarkSupport {
         } else {                                              // large notionals without decimals
             return new long[]{Math.floorMod(rnd.nextLong(), 1L << (30 + rnd.nextInt(33))), 0};
         }
+    }
+
+    private static long[] byUnits(Random rnd, int minBits, int maxBits) {
+        int bits = minBits + rnd.nextInt(maxBits - minBits + 1);
+        long high = 1L << (bits - 1);
+        return new long[]{high | (rnd.nextLong() & (high - 1)), 1 + rnd.nextInt(999_999_999)};
     }
 }
