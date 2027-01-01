@@ -1,0 +1,46 @@
+Benchmark                                (kind)  Mode  Cnt  Score   Error  Units
+Decimal9Benchmark.toDoubleV2_Decimal9   clinger  avgt   24  3,065 ± 0,005  ns/op
+Decimal9Benchmark.toDoubleV2_Decimal9  integers  avgt   24  0,623 ± 0,001  ns/op
+Decimal9Benchmark.toDoubleV2_Decimal9   general  avgt   24  2,692 ± 0,019  ns/op
+Decimal9Benchmark.toDoubleV2_Decimal9      ties  avgt   24  3,292 ± 0,063  ns/op
+Decimal9Benchmark.toDoubleV2_Decimal9       mix  avgt   24  4,750 ± 0,011  ns/op
+Decimal9Benchmark.toDoubleV2_Decimal9      bank  avgt   24  2,095 ± 0,004  ns/op
+Decimal9Benchmark.toDouble_Decimal9     clinger  avgt   24  3,067 ± 0,004  ns/op
+Decimal9Benchmark.toDouble_Decimal9    integers  avgt   24  0,624 ± 0,001  ns/op
+Decimal9Benchmark.toDouble_Decimal9     general  avgt   24  2,752 ± 0,003  ns/op
+Decimal9Benchmark.toDouble_Decimal9        ties  avgt   24  3,266 ± 0,006  ns/op
+Decimal9Benchmark.toDouble_Decimal9         mix  avgt   24  4,800 ± 0,067  ns/op
+Decimal9Benchmark.toDouble_Decimal9        bank  avgt   24  2,160 ± 0,003  ns/op
+
+
+  (kind)     V1     v2
+ clinger  3,067  3,065
+integers  0,624  0,623
+ general  2,752  2,692
+    ties  3,266  3,292
+     mix  4,800  4,750
+    bank  2,160  2,095
+
+
+Benchmark                                (kind)  Mode  Cnt  Score   Error  Units
+Decimal9Benchmark.toDoubleV2_Decimal9   clinger  avgt   24  3,067 ± 0,005  ns/op
+Decimal9Benchmark.toDoubleV2_Decimal9  integers  avgt   24  0,621 ± 0,001  ns/op
+Decimal9Benchmark.toDoubleV2_Decimal9   general  avgt   24  2,717 ± 0,036  ns/op
+Decimal9Benchmark.toDoubleV2_Decimal9      ties  avgt   24  3,181 ± 0,007  ns/op
+Decimal9Benchmark.toDoubleV2_Decimal9       mix  avgt   24  4,757 ± 0,010  ns/op
+Decimal9Benchmark.toDoubleV2_Decimal9      bank  avgt   24  2,096 ± 0,005  ns/op
+Decimal9Benchmark.toDouble_Decimal9     clinger  avgt   24  3,063 ± 0,005  ns/op
+Decimal9Benchmark.toDouble_Decimal9    integers  avgt   24  0,622 ± 0,001  ns/op
+Decimal9Benchmark.toDouble_Decimal9     general  avgt   24  2,788 ± 0,042  ns/op
+Decimal9Benchmark.toDouble_Decimal9        ties  avgt   24  3,263 ± 0,008  ns/op
+Decimal9Benchmark.toDouble_Decimal9         mix  avgt   24  4,800 ± 0,064  ns/op
+Decimal9Benchmark.toDouble_Decimal9        bank  avgt   24  2,188 ± 0,032  ns/op
+
+
+  (kind)     V1     V2
+ clinger  3,063  3,067
+integers  0,622  0,621
+ general  2,788  2,717
+    ties  3,263  3,181
+     mix  4,800  4,757
+    bank  2,188  2,096

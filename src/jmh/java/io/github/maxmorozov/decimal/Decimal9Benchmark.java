@@ -81,7 +81,6 @@ public class Decimal9Benchmark {
         }
     }
 
-
     public static void main(String[] args) throws Exception {
         Options opt = new OptionsBuilder()
                 .include(Decimal9Benchmark.class.getSimpleName())

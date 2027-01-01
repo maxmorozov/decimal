@@ -106,13 +106,13 @@ public final class Decimal9Converter {
 
         long x = (m << k) | fraction | sticky;  // in [2^62, 2^63)
 
-        // The only rounding step (half-even) is (double) x. Multiplication by 2^-k is exact.
-        // 2^-k is built directly from its exponent bits; 1023 is the exponent bias of double.
-        double abs = (double) x * Double.longBitsToDouble((long) (1023 - k) << 52);
+        // The only rounding step (half-even) is (double) x. Multiplication by 2^-k is exact
+        // and is done by subtracting k from the exponent field (bits 52..62) of the double.
+        // The result stays normal (x >= 2^62, k <= 39), so the field cannot underflow.
+        long absBits = Double.doubleToRawLongBits((double) x) - ((long) k << 52);
 
-        // abs is positive, so setting the sign bit negates it.
-        return Double.longBitsToDouble(Double.doubleToRawLongBits(abs) | (sign & Long.MIN_VALUE));
-    }
+        // absBits describes a positive number, so setting the sign bit negates it.
+        return Double.longBitsToDouble(absBits | (sign & Long.MIN_VALUE));    }
 
     /**
      * Applies the specified sign mask to the value.
