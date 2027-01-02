@@ -108,23 +108,30 @@ public final class Decimal9Converter {
         // Taking floor() therefore yields either the exact value or exact + 1.
         long y = Math.multiplyHigh(n << 33, INV_NANOS);
         // Shift right by (61 - k) >= 22 bits to keep the top k bits; the +1 error never carries this far.
+        // Because fraction is truncated (floor), it is strictly less than 2^k and never overflows into m;
+        // any carry into m happens only later if (double) x rounds the 53-bit significand up.
         long fraction = y >>> (61 - k);
 
-        // The sticky bit records that the exact value is greater than the bits we have kept.
-        // (double) x drops at least 10 low bits; without the sticky bit a value slightly above the midpoint
-        // between two doubles would look like an exact tie and could be rounded down.
+        // Why a single sticky bit at bit 0 is sufficient for exact rounding:
+        //   (double) x drops the low 10 bits (R = x & 0x3FF, in [0, 1023]), while the truncated tail
+        //   beyond bit k (i.e., beyond bit 0 of x) satisfies 0 <= f < 1.
+        //   - If R < 512 (bit 9 is 0): R + f < 512, strictly below half -> always rounds down.
+        //   - If R > 512 (bit 9 is 1 and bits 8..0 != 0): R + f > 512 -> always rounds up.
+        //   - If R == 512 (exact midpoint 0b10_0000_0000): even a single '1' bit arbitrarily far beyond
+        //     the k-th fractional bit makes f > 0, turning a tie (R + f == 512, round-half-even) into
+        //     R + f > 512 (must round up). Setting bit 0 turns R = 512 into 513 > 512 without affecting
+        //     any R != 512 case.
         //
-        // Case m < 2^53 (k >= 10):
-        //   If n is a multiple of 5^9, then n / 10^9 = j / 2^9, which fits into k bits exactly: sticky = 0.
-        //   Otherwise the binary fraction is infinite: sticky = 1.
+        // How we detect non-zero bits beyond bit k without computing infinite binary digits:
+        //   Case m < 2^53 (k >= 10):
+        //     10^9 = 2^9 * 5^9, so n / 10^9 terminates in binary (at most 9 bits, fitting completely
+        //     inside k >= 10 bits with f == 0) iff n is divisible by 5^9. Otherwise the binary expansion
+        //     is infinite and periodic, guaranteeing '1' bits beyond bit k (f > 0).
         //
-        // Case m >= 2^53: sticky is ALWAYS 1, even if the fraction is short or some of its bits were cut off.
-        //   Here the distance between doubles is at least 2, so the midpoints between them are integers.
-        //   n != 0, so the exact value lies strictly between the integers m and m + 1. It is never a tie,
-        //   and every value in this interval rounds to the same double. Setting the lowest bit keeps x
-        //   on the correct side of every midpoint (for k = 0 it replaces m with m | 1).
-        //
-        // t != 0 in exactly the cases where sticky must be 1.
+        //   Case m >= 2^53 (k <= 9): sticky is ALWAYS 1.
+        //     Here the spacing between adjacent doubles is at least 2, so midpoints are integers.
+        //     Since n > 0, the exact value lies strictly in (m, m + 1) and is never a midpoint tie;
+        //     forcing bit 0 to 1 keeps x inside (m, m + 1) (even at k = 0, where m | 1 replaces even m with m + 1).
         long t = (n % FIVE_POW_9) | (m >>> 53);
         long sticky = (t | -t) >>> 63;          // t != 0 ? 1 : 0, without a branch
 
